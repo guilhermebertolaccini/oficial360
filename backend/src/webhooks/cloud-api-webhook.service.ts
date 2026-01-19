@@ -152,7 +152,7 @@ export class CloudApiWebhookService {
             for (const message of value.messages) {
               // Processar TODAS as mensagens sem verificação de duplicatas
               // O WhatsApp Cloud API garante que cada mensagem tem um wamid único
-              await this.processIncomingMessage(message, line, value.contacts);
+              await this.processIncomingMessage(message, line, app, value.contacts);
               processedCount++;
             }
           }
@@ -180,6 +180,7 @@ export class CloudApiWebhookService {
   private async processIncomingMessage(
     message: any,
     line: any,
+    app: any,
     contacts?: Array<{ profile: { name: string }; wa_id: string }>,
   ) {
     try {

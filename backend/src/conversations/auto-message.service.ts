@@ -26,7 +26,7 @@ export class AutoMessageService implements OnModuleInit {
     private spintaxService: SpintaxService,
     private lineReputationService: LineReputationService,
     private messageSendingService: MessageSendingService,
-  ) {}
+  ) { }
 
   onModuleInit() {
     // Randomizar intervalo: executa a cada 50-70 minutos (não sempre na hora cheia)
@@ -95,7 +95,7 @@ export class AutoMessageService implements OnModuleInit {
 
       // Agrupar por contactPhone e userId para pegar a última mensagem de cada conversa
       const conversationsByContact = new Map<string, any>();
-      
+
       for (const conv of conversations) {
         const key = `${conv.contactPhone}_${conv.userId}`;
         if (!conversationsByContact.has(key)) {
@@ -227,10 +227,9 @@ export class AutoMessageService implements OnModuleInit {
             continue;
           }
 
-          // Enviar via WhatsApp Cloud API
+          // Enviar via WhatsApp 360dialog API
           const sendResult = await this.messageSendingService.sendMessage({
-            phoneNumberId: line.numberId,
-            token: app.accessToken,
+            apiKey: app.accessToken,  // D360-API-KEY
             contactPhone: lastMessage.contactPhone,
             message: messageText,
             messageType: 'text',
