@@ -12,8 +12,7 @@ import * as path from 'path';
 import axios from 'axios';
 
 interface SendMessageOptions {
-  phoneNumberId: string;
-  token: string;
+  apiKey: string;  // D360-API-KEY
   contactPhone: string;
   message: string;
   messageType?: 'text' | 'image' | 'document' | 'video' | 'audio';
@@ -32,17 +31,17 @@ export class MessageSendingService {
     private phoneValidationService: PhoneValidationService,
     private whatsappCloudService: WhatsappCloudService,
     private mediaService: MediaService,
-  ) {}
+  ) { }
 
   /**
    * Envia mensagem via WhatsApp Cloud API com circuit breaker e retry inteligente
    */
   async sendMessage(options: SendMessageOptions): Promise<{ success: boolean; error?: string }> {
-    const { phoneNumberId, token, contactPhone, message, messageType, mediaUrl, fileName, traceId } = options;
+    const { apiKey, contactPhone, message, messageType, mediaUrl, fileName, traceId } = options;
 
     try {
       const cleanPhone = this.phoneValidationService.cleanPhone(contactPhone);
-      
+
       // Aplicar Spintax se necessário
       let finalMessage = message;
       if (this.spintaxService.hasSpintax(message)) {
@@ -79,15 +78,13 @@ export class MessageSendingService {
           }
 
           const uploadResult = await this.whatsappCloudService.uploadMedia({
-            phoneNumberId,
-            token,
+            apiKey,
             mediaPath: filePath,
             mediaType: 'image',
           });
 
           const result = await this.whatsappCloudService.sendMedia({
-            phoneNumberId,
-            token,
+            apiKey,
             to: contactPhone,
             mediaType: 'image',
             mediaId: uploadResult.id,
@@ -95,7 +92,7 @@ export class MessageSendingService {
           });
 
           if (filePath.includes('temp-')) {
-            await fs.unlink(filePath).catch(() => {});
+            await fs.unlink(filePath).catch(() => { });
           }
 
           return result;
@@ -130,15 +127,13 @@ export class MessageSendingService {
           }
 
           const uploadResult = await this.whatsappCloudService.uploadMedia({
-            phoneNumberId,
-            token,
+            apiKey,
             mediaPath: filePath,
             mediaType,
           });
 
           const result = await this.whatsappCloudService.sendMedia({
-            phoneNumberId,
-            token,
+            apiKey,
             to: contactPhone,
             mediaType,
             mediaId: uploadResult.id,
@@ -147,15 +142,14 @@ export class MessageSendingService {
           });
 
           if (filePath.includes('temp-')) {
-            await fs.unlink(filePath).catch(() => {});
+            await fs.unlink(filePath).catch(() => { });
           }
 
           return result;
         } else {
           // Enviar mensagem de texto
           return await this.whatsappCloudService.sendTextMessage({
-            phoneNumberId,
-            token,
+            apiKey,
             to: contactPhone,
             message: finalMessage,
           });
@@ -163,7 +157,7 @@ export class MessageSendingService {
       };
 
       // Executar através do circuit breaker
-      const breakerName = `cloud-api-${phoneNumberId}`;
+      const breakerName = `cloud-api-360dialog`;
       const response = await this.circuitBreakerService.execute(
         breakerName,
         sendAction,
@@ -185,7 +179,7 @@ export class MessageSendingService {
     } catch (error: any) {
       const errorMessage = error.message || 'Erro desconhecido';
       const isCircuitOpen = error.name === 'CircuitBreakerOpenError';
-      
+
       this.logger.error(
         `Erro ao enviar mensagem para ${contactPhone}`,
         error.stack,

@@ -59,14 +59,13 @@ export class LinesService {
 
     // Validar credenciais via Meta API usando o accessToken do App
     try {
-      console.log('🔍 Validando credenciais via Meta API...');
+      console.log('🔍 Validando credenciais via 360dialog API...');
       const isValid = await this.whatsappCloudService.validateCredentials(
-        app.accessToken,
-        createLineDto.numberId,
+        app.accessToken,  // D360-API-KEY
       );
 
       if (!isValid) {
-        throw new BadRequestException('Credenciais inválidas. Verifique o accessToken do app e o numberId.');
+        throw new BadRequestException('Credenciais inválidas. Verifique a apiKey do app.');
       }
 
       console.log('✅ Credenciais validadas com sucesso');
@@ -217,8 +216,7 @@ export class LinesService {
 
     try {
       const isValid = await this.whatsappCloudService.validateCredentials(
-        app.accessToken,
-        line.numberId,
+        app.accessToken,  // D360-API-KEY
       );
 
       return {

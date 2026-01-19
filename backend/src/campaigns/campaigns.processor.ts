@@ -30,16 +30,16 @@ export class CampaignsProcessor {
     private whatsappCloudService: WhatsappCloudService,
     private controlPanelService: ControlPanelService,
     private phoneValidationService: PhoneValidationService,
-  ) {}
+  ) { }
 
   @Process('send-campaign-message')
   async handleSendMessage(job: Job) {
-    const { 
-      campaignId, 
-      contactName, 
-      contactPhone: rawContactPhone, 
-      contactSegment, 
-      lineId, 
+    const {
+      campaignId,
+      contactName,
+      contactPhone: rawContactPhone,
+      contactSegment,
+      lineId,
       message,
       useTemplate,
       templateId,
@@ -150,8 +150,8 @@ export class CampaignsProcessor {
 
             // Substituir variáveis no template
             let templateText = template.bodyText;
-            const variables: TemplateVariable[] = templateVariables ? 
-              (typeof templateVariables === 'string' ? JSON.parse(templateVariables) : templateVariables) 
+            const variables: TemplateVariable[] = templateVariables ?
+              (typeof templateVariables === 'string' ? JSON.parse(templateVariables) : templateVariables)
               : [];
 
             variables.forEach((v: TemplateVariable, index: number) => {
@@ -177,10 +177,9 @@ export class CampaignsProcessor {
               },
             });
           } else {
-            // Envio de mensagem de texto normal via Cloud API
+            // Envio de mensagem de texto normal via 360dialog API
             await this.whatsappCloudService.sendTextMessage({
-              phoneNumberId: line.numberId,
-              token: app.accessToken,
+              apiKey: app.accessToken,  // D360-API-KEY
               to: contactPhone,
               message: finalMessage,
             });
@@ -302,8 +301,7 @@ export class CampaignsProcessor {
     }
 
     await this.whatsappCloudService.sendTemplate({
-      phoneNumberId: line.numberId,
-      token: app.accessToken,
+      apiKey: app.accessToken,  // D360-API-KEY
       to: phone,
       templateName: template.name,
       language: template.language,

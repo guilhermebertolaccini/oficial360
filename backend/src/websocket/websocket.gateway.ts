@@ -359,11 +359,10 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
       // REMOVIDO: Delay de humanização - não é necessário para mensagens do operador
       // O delay de humanização deve ser usado apenas em campanhas massivas, não em mensagens normais do operador
 
-      // Health check: Validar credenciais Cloud API (assíncrono, não bloqueia envio)
+      // Health check: Validar credenciais 360dialog API (assíncrono, não bloqueia envio)
       // Executar em paralelo para não atrasar o envio
       const healthCheckPromise = this.whatsappCloudService.validateCredentials(
         app.accessToken,
-        line.numberId,
       ).catch((error: any) => {
         console.warn('⚠️ [WebSocket] Erro ao validar credenciais (não bloqueia envio):', error.message);
         return true; // Continuar mesmo se falhar
@@ -397,18 +396,16 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
             filePath = path.join('./uploads', data.mediaUrl.replace(/^\/media\//, ''));
           }
 
-          // Upload para Cloud API
+          // Upload para 360dialog API
           const uploadResult = await this.whatsappCloudService.uploadMedia({
-            phoneNumberId: line.numberId,
-            token: app.accessToken,
+            apiKey: app.accessToken,
             mediaPath: filePath,
             mediaType: 'image',
           });
 
           // Enviar mídia usando mediaId
           apiResponse = await this.whatsappCloudService.sendMedia({
-            phoneNumberId: line.numberId,
-            token: app.accessToken,
+            apiKey: app.accessToken,
             to: data.contactPhone,
             mediaType: 'image',
             mediaId: uploadResult.id,
@@ -470,18 +467,16 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
             filePath = path.join('./uploads', data.mediaUrl.replace(/^\/media\//, ''));
           }
 
-          // Upload para Cloud API
+          // Upload para 360dialog API
           const uploadResult = await this.whatsappCloudService.uploadMedia({
-            phoneNumberId: line.numberId,
-            token: app.accessToken,
+            apiKey: app.accessToken,
             mediaPath: filePath,
             mediaType,
           });
 
           // Enviar mídia usando mediaId
           apiResponse = await this.whatsappCloudService.sendMedia({
-            phoneNumberId: line.numberId,
-            token: app.accessToken,
+            apiKey: app.accessToken,
             to: data.contactPhone,
             mediaType,
             mediaId: uploadResult.id,
@@ -500,8 +495,7 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
       } else {
         // Enviar mensagem de texto
         apiResponse = await this.whatsappCloudService.sendTextMessage({
-          phoneNumberId: line.numberId,
-          token: app.accessToken,
+          apiKey: app.accessToken,
           to: data.contactPhone,
           message: data.message,
         });
@@ -561,11 +555,10 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
           EventSeverity.INFO,
         ).catch(err => console.warn('Erro ao registrar evento:', err)),
 
-        // Health check: Validar credenciais Cloud API (assíncrono, não bloqueia envio)
+        // Health check: Validar credenciais 360dialog API (assíncrono, não bloqueia envio)
         // Executar em paralelo para não atrasar o envio
         this.whatsappCloudService.validateCredentials(
           app.accessToken,
-          line.numberId,
         ).catch((error: any) => {
           console.warn('⚠️ [WebSocket] Erro ao validar credenciais (não bloqueia envio):', error.message);
           return true; // Continuar mesmo se falhar
@@ -785,20 +778,18 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
    * Usado por serviços externos (ex: AutoMessageService)
    */
   async sendMessageToCloudApi(
-    phoneNumberId: string,
-    token: string,
+    apiKey: string,
     contactPhone: string,
     message: string,
   ): Promise<void> {
     try {
       await this.whatsappCloudService.sendTextMessage({
-        phoneNumberId,
-        token,
+        apiKey,
         to: contactPhone,
         message,
       });
     } catch (error: any) {
-      console.error(`❌ [WebSocket] Erro ao enviar mensagem via Cloud API:`, error.message);
+      console.error(`❌ [WebSocket] Erro ao enviar mensagem via 360dialog API:`, error.message);
       throw error;
     }
   }
