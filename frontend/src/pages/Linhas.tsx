@@ -103,8 +103,8 @@ export default function Linhas() {
         </Badge>
       )
     },
-    { 
-      key: "numberId", 
+    {
+      key: "numberId",
       label: "Number ID",
       render: (line) => line.numberId || <span className="text-muted-foreground">-</span>
     },
@@ -130,12 +130,12 @@ export default function Linhas() {
 
   const handleAdd = () => {
     setEditingLine(null);
-    setFormData({ 
-      phone: '', 
-      segment: '', 
-      appId: '', 
-      numberId: '', 
-      receiveMedia: false 
+    setFormData({
+      phone: '',
+      segment: '',
+      appId: '',
+      numberId: '',
+      receiveMedia: false
     });
     setIsFormOpen(true);
   };
@@ -273,7 +273,7 @@ export default function Linhas() {
 
   const handleTestConnection = async () => {
     if (!editingLine) return;
-    
+
     setIsTestingConnection(true);
     try {
       const result = await linesService.testConnection(Number(editingLine.id));
@@ -329,7 +329,7 @@ export default function Linhas() {
         <div className="flex items-center justify-between">
           <Label className="text-base font-semibold">Credenciais WhatsApp Cloud API</Label>
         </div>
-        
+
         <div className="space-y-2">
           <Label htmlFor="appId">App *</Label>
           <Select
@@ -352,16 +352,16 @@ export default function Linhas() {
             <p className="text-xs text-destructive">Nenhum app cadastrado. Crie um app primeiro em "Apps".</p>
           )}
         </div>
-        
+
         <div className="space-y-2">
-          <Label htmlFor="numberId">Phone Number ID *</Label>
+          <Label htmlFor="numberId">WABA Channel ID (Number ID) *</Label>
           <Input
             id="numberId"
             value={formData.numberId}
             onChange={(e) => setFormData({ ...formData, numberId: e.target.value })}
-            placeholder="123456789012345"
+            placeholder="Ex: 994274647094643"
           />
-          <p className="text-xs text-muted-foreground">ID do número de telefone no WhatsApp Cloud API</p>
+          <p className="text-xs text-muted-foreground">ID do Canal WABA (encontrado no 360dialog Hub)</p>
         </div>
       </div>
 

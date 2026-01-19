@@ -632,6 +632,16 @@ export default function Templates() {
             <DialogTitle>{editingTemplate ? 'Editar' : 'Novo'} Template</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+              <div className="flex">
+                <div className="ml-3">
+                  <p className="text-sm text-yellow-700">
+                    <span className="font-bold">Atenção:</span> Crie o template PRIMEIRO no 360dialog Hub.
+                    O nome e o corpo devem ser <strong>IDÊNTICOS</strong> ao que foi criado lá.
+                  </p>
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Nome *</Label>

@@ -69,8 +69,8 @@ export default function Apps() {
 
   const columns: Column<App>[] = [
     { key: "name", label: "Nome" },
-    { 
-      key: "wabaId", 
+    {
+      key: "wabaId",
       label: "WABA ID",
       render: (app) => app.wabaId || "-"
     },
@@ -190,15 +190,15 @@ export default function Apps() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="accessToken">Access Token *</Label>
+        <Label htmlFor="accessToken">D360 API Key *</Label>
         <Input
           id="accessToken"
           type="password"
           value={formData.accessToken}
           onChange={(e) => setFormData({ ...formData, accessToken: e.target.value })}
-          placeholder="EAAxxxxxxxxxxxxx"
+          placeholder="D360-xxxxxxxxxxxxx"
         />
-        <p className="text-xs text-muted-foreground">Token de acesso permanente do WhatsApp Cloud API</p>
+        <p className="text-xs text-muted-foreground">Chave de API (API Key) gerada no 360dialog Hub</p>
       </div>
 
       <div className="space-y-2">
