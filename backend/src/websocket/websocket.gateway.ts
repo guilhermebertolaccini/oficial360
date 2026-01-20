@@ -106,7 +106,7 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
 
       // Log apenas para operadores (fluxo principal)
       if (user.role === 'operator') {
-        console.log(`✅ Operador ${user.name} conectado (socketId: ${client.id})`);
+        console.log(`✅ Operador ${user.name} (ID: ${user.id}) conectado (socketId: ${client.id})`);
       }
 
       // Enviar conversas ativas ao conectar (apenas para operators)

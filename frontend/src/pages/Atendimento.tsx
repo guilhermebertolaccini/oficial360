@@ -854,10 +854,11 @@ export default function Atendimento() {
       setMessageText(""); // Limpar campo
       playSuccessSound();
 
-      // Recarregar conversas após um pequeno delay para garantir que a mensagem foi processada
-      setTimeout(() => {
-        loadConversations();
-      }, 500);
+      // Não recarregar conversas manualmente - aguardar evento message-sent via WebSocket
+      // Isso evita race conditions onde a leitura ocorre antes da escrita no banco
+      // setTimeout(() => {
+      //   loadConversations();
+      // }, 500);
     } catch (error) {
       playErrorSound();
       toast({
