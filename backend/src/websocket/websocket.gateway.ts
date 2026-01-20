@@ -106,7 +106,7 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
 
       // Log apenas para operadores (fluxo principal)
       if (user.role === 'operator') {
-        console.log(`✅ Operador ${user.name} conectado`);
+        console.log(`✅ Operador ${user.name} conectado (socketId: ${client.id})`);
       }
 
       // Enviar conversas ativas ao conectar (apenas para operators)
@@ -639,15 +639,23 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
       console.log(`  → Procurando userId ${userIdNum} (tipo: ${typeof userIdNum}) em connectedUsers: socketId=${socketId || 'NÃO ENCONTRADO'}`);
 
       if (socketId) {
-        const user = await (this.prisma as any).user.findUnique({
-          where: { id: userIdNum },
-        });
-        if (user && user.status === 'Online') {
-          console.log(`  ✅ Enviando para ${user.name} (${user.role}) - operador específico (userId: ${conversation.userId})`);
-          this.server.to(socketId).emit('new_message', { message: conversation });
-          messageSent = true;
+        // Verificar se o socket ainda está ativo
+        const targetSocket = this.server.sockets.sockets.get(socketId);
+        if (!targetSocket) {
+          console.warn(`  ⚠️ Socket ${socketId} não encontrado no servidor - conexão pode ter sido perdida`);
+          // Remover socket inválido do mapa
+          this.connectedUsers.delete(userIdNum);
         } else {
-          console.warn(`  ⚠️ Operador ${conversation.userId} não encontrado ou offline (status: ${user?.status || 'null'})`);
+          const user = await (this.prisma as any).user.findUnique({
+            where: { id: userIdNum },
+          });
+          if (user && user.status === 'Online') {
+            console.log(`  ✅ Enviando para ${user.name} (${user.role}) - operador específico (userId: ${conversation.userId})`);
+            this.server.to(socketId).emit('new_message', { message: conversation });
+            messageSent = true;
+          } else {
+            console.warn(`  ⚠️ Operador ${conversation.userId} não encontrado ou offline (status: ${user?.status || 'null'})`);
+          }
         }
       } else {
         console.warn(`  ⚠️ Operador ${conversation.userId} não está conectado via WebSocket`);
